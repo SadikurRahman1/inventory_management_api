@@ -1,11 +1,14 @@
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.customer import Customer
+from app.models.sale import Sale
 from app.schemas.customer import CustomerCreate, CustomerUpdate
 
 
+# Create Customer
 async def create_customer(
     db: AsyncSession,
     customer_data: CustomerCreate
@@ -19,6 +22,7 @@ async def create_customer(
     return customer
 
 
+# Get All Customers
 async def get_customers(db: AsyncSession):
     result = await db.execute(
         select(Customer).order_by(Customer.id.desc())
@@ -26,13 +30,45 @@ async def get_customers(db: AsyncSession):
     return result.scalars().all()
 
 
-async def get_customer(db: AsyncSession, customer_id: int):
+# Search Customers
+async def search_customers(
+    db: AsyncSession,
+    name: str | None = None,
+    phone: str | None = None
+):
+    query = select(Customer)
+
+    if name:
+        query = query.where(
+            Customer.name.ilike(f"%{name}%")
+        )
+
+    if phone:
+        query = query.where(
+            Customer.phone.ilike(f"%{phone}%")
+        )
+
+    query = query.order_by(Customer.id.desc())
+
+    result = await db.execute(query)
+
+    return result.scalars().all()
+
+
+# Get Single Customer
+async def get_customer(
+    db: AsyncSession,
+    customer_id: int
+):
     result = await db.execute(
-        select(Customer).where(Customer.id == customer_id)
+        select(Customer).where(
+            Customer.id == customer_id
+        )
     )
     return result.scalar_one_or_none()
 
 
+# Update Customer
 async def update_customer(
     db: AsyncSession,
     customer_id: int,
@@ -54,7 +90,11 @@ async def update_customer(
     return customer
 
 
-async def delete_customer(db: AsyncSession, customer_id: int):
+# Delete Customer
+async def delete_customer(
+    db: AsyncSession,
+    customer_id: int
+):
     customer = await get_customer(db, customer_id)
 
     if customer is None:
@@ -64,3 +104,46 @@ async def delete_customer(db: AsyncSession, customer_id: int):
     await db.commit()
 
     return True
+
+
+# Get Customer Purchase History
+async def get_customer_purchase_history(
+    db: AsyncSession,
+    customer_id: int
+):
+    result = await db.execute(
+        select(Customer)
+        .options(
+            selectinload(Customer.sales)
+            .selectinload(Sale.items)
+        )
+        .where(Customer.id == customer_id)
+    )
+
+    customer = result.scalar_one_or_none()
+
+    if customer is None:
+        return None
+
+    # Sort sales by latest first
+    sales = sorted(
+        customer.sales,
+        key=lambda sale: sale.created_at,
+        reverse=True
+    )
+
+    # Calculate total purchase amount
+    total_purchase_amount = sum(
+        (sale.total_amount or 0 for sale in sales),
+        start=0
+    )
+
+    return {
+        "id": customer.id,
+        "name": customer.name,
+        "phone": customer.phone,
+        "email": customer.email,
+        "total_orders": len(sales),
+        "total_purchase_amount": total_purchase_amount,
+        "sales": sales
+    }

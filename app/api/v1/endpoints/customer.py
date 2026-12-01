@@ -3,11 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+
 from app.schemas.customer import (
     CustomerCreate,
     CustomerUpdate,
     CustomerResponse
 )
+
 import app.services.customer_service as customer_service
 
 
@@ -36,6 +38,20 @@ async def get_customers(
     db: AsyncSession = Depends(get_db)
 ):
     return await customer_service.get_customers(db)
+
+
+# Customer Search by Name or Phone
+@router.get("/search", response_model=list[CustomerResponse])
+async def search_customer(
+    name: str | None = None,
+    phone: str | None = None,
+    db: AsyncSession = Depends(get_db)
+):
+    return await customer_service.search_customers(
+        db=db,
+        name=name,
+        phone=phone
+    )
 
 
 @router.get("/{customer_id}", response_model=CustomerResponse)
@@ -91,3 +107,20 @@ async def delete_customer(
         )
 
     return {"message": "Customer deleted successfully"}
+
+@router.get("/{customer_id}/purchase-history")
+async def get_customer_purchase_history(
+    customer_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    history = await customer_service.get_customer_purchase_history(
+        db, customer_id
+    )
+
+    if history is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found"
+        )
+
+    return history

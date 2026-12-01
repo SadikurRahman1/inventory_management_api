@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from decimal import Decimal
 
@@ -27,7 +28,6 @@ class ProductUpdate(BaseModel):
     stock_quantity: int | None = Field(default=None, ge=0)
 
     category_id: int | None = None
-    is_active: bool | None = None
 
 
 # Nested Category Response
@@ -39,6 +39,7 @@ class ProductCategoryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# Product Response
 class ProductResponse(BaseModel):
     id: int
     name: str

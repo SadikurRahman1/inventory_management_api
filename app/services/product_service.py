@@ -8,8 +8,12 @@ from app.repositories.category_repository import CategoryRepository
 
 class ProductService:
 
+    # Validate Category
     @staticmethod
-    async def validate_category(db: AsyncSession, category_id: int | None):
+    async def validate_category(
+        db: AsyncSession,
+        category_id: int | None
+    ):
 
         # Category is optional
         if category_id is None:
@@ -31,15 +35,19 @@ class ProductService:
                 detail="Cannot use an inactive category"
             )
 
+    # Create Product
     @staticmethod
-    async def create_product(db: AsyncSession, data: dict):
+    async def create_product(
+        db: AsyncSession,
+        data: dict
+    ):
 
-        # Validate category
+        # Validate Category
         await ProductService.validate_category(
             db, data.get("category_id")
         )
 
-        # Check duplicate SKU
+        # Check Duplicate SKU
         existing_sku = await ProductRepository.get_by_sku(
             db, data["sku"]
         )
@@ -50,7 +58,7 @@ class ProductService:
                 detail="Product SKU already exists"
             )
 
-        # Check duplicate barcode
+        # Check Duplicate Barcode
         barcode = data.get("barcode")
 
         if barcode:
@@ -66,13 +74,21 @@ class ProductService:
 
         return await ProductRepository.create(db, data)
 
+    # Get All Active Products
     @staticmethod
     async def get_products(db: AsyncSession):
         return await ProductRepository.get_all(db)
 
+    # Get Single Active Product
     @staticmethod
-    async def get_product(db: AsyncSession, product_id: int):
-        product = await ProductRepository.get_by_id(db, product_id)
+    async def get_product(
+        db: AsyncSession,
+        product_id: int
+    ):
+
+        product = await ProductRepository.get_by_id(
+            db, product_id
+        )
 
         if not product:
             raise HTTPException(
@@ -82,13 +98,26 @@ class ProductService:
 
         return product
 
+    # Search Active Products
     @staticmethod
-    async def search_products(db: AsyncSession, keyword: str):
-        return await ProductRepository.search(db, keyword)
+    async def search_products(
+        db: AsyncSession,
+        keyword: str
+    ):
+        return await ProductRepository.search(
+            db, keyword
+        )
 
+    # Get Product By SKU
     @staticmethod
-    async def get_product_by_sku(db: AsyncSession, sku: str):
-        product = await ProductRepository.get_by_sku(db, sku)
+    async def get_product_by_sku(
+        db: AsyncSession,
+        sku: str
+    ):
+
+        product = await ProductRepository.get_by_sku(
+            db, sku
+        )
 
         if not product:
             raise HTTPException(
@@ -98,9 +127,16 @@ class ProductService:
 
         return product
 
+    # Get Product By Barcode
     @staticmethod
-    async def get_product_by_barcode(db: AsyncSession, barcode: str):
-        product = await ProductRepository.get_by_barcode(db, barcode)
+    async def get_product_by_barcode(
+        db: AsyncSession,
+        barcode: str
+    ):
+
+        product = await ProductRepository.get_by_barcode(
+            db, barcode
+        )
 
         if not product:
             raise HTTPException(
@@ -110,22 +146,27 @@ class ProductService:
 
         return product
 
+    # Update Product
     @staticmethod
     async def update_product(
         db: AsyncSession,
         product_id: int,
         data: dict
     ):
-        product = await ProductService.get_product(db, product_id)
 
-        # Validate category if provided
+        product = await ProductService.get_product(
+            db, product_id
+        )
+
+        # Validate Category if provided
         if "category_id" in data:
             await ProductService.validate_category(
                 db, data["category_id"]
             )
 
-        # Check duplicate SKU
+        # Check Duplicate SKU
         if "sku" in data and data["sku"] != product.sku:
+
             existing = await ProductRepository.get_by_sku(
                 db, data["sku"]
             )
@@ -136,8 +177,9 @@ class ProductService:
                     detail="Product SKU already exists"
                 )
 
-        # Check duplicate barcode
+        # Check Duplicate Barcode
         if "barcode" in data and data["barcode"] != product.barcode:
+
             if data["barcode"]:
                 existing = await ProductRepository.get_by_barcode(
                     db, data["barcode"]
@@ -149,12 +191,25 @@ class ProductService:
                         detail="Product barcode already exists"
                     )
 
-        return await ProductRepository.update(db, product, data)
+        return await ProductRepository.update(
+            db, product, data
+        )
 
+    # Soft Delete Product
     @staticmethod
-    async def delete_product(db: AsyncSession, product_id: int):
-        product = await ProductService.get_product(db, product_id)
+    async def delete_product(
+        db: AsyncSession,
+        product_id: int
+    ):
 
-        await ProductRepository.delete(db, product)
+        product = await ProductService.get_product(
+            db, product_id
+        )
 
-        return {"message": "Product deleted successfully"}
+        await ProductRepository.delete(
+            db, product
+        )
+
+        return {
+            "message": "Product deactivated successfully"
+        }

@@ -1,5 +1,5 @@
+
 from decimal import Decimal
-from sqlalchemy.orm import relationship
 
 from sqlalchemy import (
     String,
@@ -67,6 +67,7 @@ class Product(Base, TimestampMixin):
         nullable=True
     )
 
+    # Soft Delete
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
@@ -77,7 +78,7 @@ class Product(Base, TimestampMixin):
         "Category",
         back_populates="products"
     )
-    
+
     sale_items = relationship(
         "SaleItem",
         back_populates="product"

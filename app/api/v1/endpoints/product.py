@@ -17,6 +17,7 @@ router = APIRouter(
 )
 
 
+# Create Product
 @router.post(
     "/",
     response_model=ProductResponse,
@@ -32,6 +33,7 @@ async def create_product(
     )
 
 
+# Get All Active Products
 @router.get(
     "/",
     response_model=list[ProductResponse]
@@ -42,6 +44,7 @@ async def get_products(
     return await ProductService.get_products(db)
 
 
+# Search Active Products
 @router.get(
     "/search",
     response_model=list[ProductResponse]
@@ -50,9 +53,12 @@ async def search_products(
     keyword: str,
     db: AsyncSession = Depends(get_db)
 ):
-    return await ProductService.search_products(db, keyword)
+    return await ProductService.search_products(
+        db, keyword
+    )
 
 
+# Get Product By SKU
 @router.get(
     "/sku/{sku}",
     response_model=ProductResponse
@@ -61,9 +67,12 @@ async def get_product_by_sku(
     sku: str,
     db: AsyncSession = Depends(get_db)
 ):
-    return await ProductService.get_product_by_sku(db, sku)
+    return await ProductService.get_product_by_sku(
+        db, sku
+    )
 
 
+# Get Product By Barcode
 @router.get(
     "/barcode/{barcode}",
     response_model=ProductResponse
@@ -72,9 +81,12 @@ async def get_product_by_barcode(
     barcode: str,
     db: AsyncSession = Depends(get_db)
 ):
-    return await ProductService.get_product_by_barcode(db, barcode)
+    return await ProductService.get_product_by_barcode(
+        db, barcode
+    )
 
 
+# Get Single Product
 @router.get(
     "/{product_id}",
     response_model=ProductResponse
@@ -83,9 +95,12 @@ async def get_product(
     product_id: int,
     db: AsyncSession = Depends(get_db)
 ):
-    return await ProductService.get_product(db, product_id)
+    return await ProductService.get_product(
+        db, product_id
+    )
 
 
+# Update Product
 @router.put(
     "/{product_id}",
     response_model=ProductResponse
@@ -102,11 +117,15 @@ async def update_product(
     )
 
 
+# Soft Delete Product
 @router.delete(
-    "/{product_id}"
+    "/{product_id}",
+    status_code=status.HTTP_200_OK
 )
 async def delete_product(
     product_id: int,
     db: AsyncSession = Depends(get_db)
 ):
-    return await ProductService.delete_product(db, product_id)
+    return await ProductService.delete_product(
+        db, product_id
+    )
