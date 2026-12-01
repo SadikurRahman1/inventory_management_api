@@ -1,4 +1,5 @@
 from decimal import Decimal
+from sqlalchemy.orm import relationship
 
 from sqlalchemy import (
     String,
@@ -75,4 +76,9 @@ class Product(Base, TimestampMixin):
     category = relationship(
         "Category",
         back_populates="products"
+    )
+    
+    sale_items = relationship(
+        "SaleItem",
+        back_populates="product"
     )

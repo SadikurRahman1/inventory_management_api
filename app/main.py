@@ -3,6 +3,9 @@ from app.core.config import settings
 
 from app.api.v1.endpoints.category import router as category_router
 from app.api.v1.endpoints.product import router as product_router
+from app.api.v1.endpoints.customer import router as customer_router
+from app.api.v1.endpoints.sale import router as sale_router
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -11,6 +14,8 @@ app = FastAPI(
 
 app.include_router(category_router, prefix="/api/v1")
 app.include_router(product_router, prefix="/api/v1")
+app.include_router(customer_router, prefix="/api/v1")
+app.include_router(sale_router, prefix="/api/v1")
 
 
 @app.get("/")
